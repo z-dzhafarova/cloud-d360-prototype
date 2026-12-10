@@ -15,7 +15,7 @@ body{margin:0;background:#f5f6f7;color:#202124;font:16px/1.5 system-ui,sans-seri
 document.getElementById('reset').addEventListener('click', event => {
   const status = document.getElementById('status');
   try {
-    for (const key of ['cloud360-original-shell-v1', 'cloud360-minimum-shell-v1']) localStorage.removeItem(key);
+    for (const key of ['cloud360-original-shell-v1', 'cloud360-minimum-shell-v1', 'cloud360-original-shell-v2', 'cloud360-minimum-shell-v2']) localStorage.removeItem(key);
     status.textContent = 'Ваши данные прототипа в этом браузере сброшены.';
     event.currentTarget.hidden = true;
   } catch {

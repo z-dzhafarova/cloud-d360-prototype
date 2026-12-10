@@ -5,17 +5,8 @@ const blobs={};
 function resource(key){if(blobs[key])return blobs[key];const r=resources[key];let bytes=Uint8Array.from(atob(r.data),c=>c.charCodeAt(0));if(r.mime==='application/javascript'||r.mime==='text/css'){let text=new TextDecoder().decode(bytes);text=text.replace(/__RISE_ASSET_\d+__/g,resource);bytes=new TextEncoder().encode(text)}return blobs[key]=URL.createObjectURL(new Blob([bytes],{type:r.mime}))}
 function memory(){const values={};return {getItem:key=>values[key]??null,setItem:(key,value)=>{values[key]=String(value)},removeItem:key=>{delete values[key]},export:()=>({...values}),restore:data=>{for(const [key,value] of Object.entries(data||{}))values[key]=String(value)}}}
 const edition="minimum";
-// The full edition keeps the original local drafts. Minimum takes one initial copy.
-const fullEditionKey = 'cloud360-original-shell-v1';
-const minimumEditionKey = 'cloud360-minimum-shell-v1';
-const editionStorageKey = edition === 'minimum' ? minimumEditionKey : fullEditionKey;
-if (edition === 'minimum') {
-  try {
-    if (localStorage.getItem(minimumEditionKey) === null) {
-      localStorage.setItem(minimumEditionKey, localStorage.getItem(fullEditionKey) || '{}');
-    }
-  } catch {}
-}
+// Each edition starts with its demo fixtures and persists subsequent edits independently.
+const editionStorageKey = edition === 'minimum' ? 'cloud360-minimum-shell-v2' : 'cloud360-original-shell-v2';
 
 function pageAddress(state) {
   const url = new URL(location.href);
