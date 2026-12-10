@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Сброс данных · Cloud 360</title>
+<style>
+body{margin:0;background:#f5f6f7;color:#202124;font:16px/1.5 system-ui,sans-serif}main{max-width:32rem;margin:12vh auto;padding:1.5rem;background:white;border-radius:12px}h1{font-size:1.4rem;margin:0}button,a{font:inherit}button{background:#003ad2;color:white;padding:.55rem 1rem;border:0;border-radius:6px;cursor:pointer}a{color:#003ad2}
+</style>
+<main>
+<h1>Сброс данных прототипа Cloud 360</h1>
+<p id="status" role="status">Будут удалены ваши заполнения и изменения проектов в обеих версиях прототипа в этом браузере. При следующем открытии появятся исходные демоданные.</p>
+<button type="button" id="reset">Сбросить мои данные</button>
+<p><a href="./?view=user">Открыть пользовательскую часть</a></p>
+</main>
+<script>
+document.getElementById('reset').addEventListener('click', event => {
+  const status = document.getElementById('status');
+  try {
+    for (const key of ['cloud360-original-shell-v1', 'cloud360-minimum-shell-v1']) localStorage.removeItem(key);
+    status.textContent = 'Ваши данные прототипа в этом браузере сброшены.';
+    event.currentTarget.hidden = true;
+  } catch {
+    status.textContent = 'Не удалось сбросить данные. Проверьте доступ к хранилищу браузера и повторите попытку.';
+  }
+});
+</script>
+</html>
