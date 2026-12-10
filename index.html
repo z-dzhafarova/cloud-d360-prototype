@@ -79,39 +79,7 @@ const store=memory(),session=memory();try{store.restore(JSON.parse(window.localS
 // Deduplicate repeated respondent records in browser storage.
 const projectDraftKey='kampus-rice-admin-drafts-v1';
 const readEditionValue=store.getItem,writeEditionValue=store.setItem;
-function bindLegacyAnswers(raw,directory){
- const answers=JSON.parse(raw);
- const scales=new Map(directory.scales.map(s=>[s.id,s]));
- const levels=new Map(directory.competencies.map(c=>[c.id,scales.get(c.scaleId)?.levels||[]]));
- let changed=false;
- for(const answer of Object.values(answers)){
-  for(const entries of [answer.responses,answer.reportResponses]){
-   for(const [key,response] of Object.entries(entries||{})){
-    if(!Number.isFinite(response?.value)||Object.hasOwn(response,'levelId'))continue;
-    const competence=levels.has(key)?key:key.slice(0,key.lastIndexOf('.'));
-    response.levelId=levels.get(competence)?.find(l=>l.score===response.value)?.id??null;changed=true;
-   }
-  }
- }
- return changed?JSON.stringify(answers):raw;
-}
 store.setItem=(key,value)=>{
- // Before the first catalogue change, associate older numeric records with the levels in the previous catalogue.
- if(key==='cloud-directory-reference-v1'){
-  const old=readEditionValue(key),drafts=readEditionValue(projectDraftKey);
-  if(old&&drafts&&old!==value){
-   const directory=JSON.parse(old);
-   if(directory.competencies&&directory.scales)for(const p of JSON.parse(drafts).projects||[]){
-    const answerKey='cloud360-user-answers:'+p.key,raw=readEditionValue(answerKey);
-    if(raw){const bound=bindLegacyAnswers(raw,directory);if(bound!==raw)writeEditionValue(answerKey,bound)}
-   }
-  }
- }
- if(key.startsWith('cloud360-user-answers:')&&!key.slice('cloud360-user-answers:'.length).includes(':')){
-  const data=readEditionValue('cloud-directory-reference-v1');
-  if(data)value=bindLegacyAnswers(value,JSON.parse(data));
- }
-
  if(key!==projectDraftKey)return writeEditionValue(key,value);
  const drafts=JSON.parse(value);
  function pool(){
@@ -136,10 +104,7 @@ store.getItem=key=>{
  const value=readEditionValue(key);
  if(!value)return value;
  if(key.startsWith('cloud360-user-answers:')&&!key.slice('cloud360-user-answers:'.length).includes(':')){
-  const directory=readEditionValue('cloud-directory-reference-v1');
-  const bound=directory?bindLegacyAnswers(value,JSON.parse(directory)):value;
-  if(bound!==value)writeEditionValue(key,bound);
-  const answers=JSON.parse(bound);
+  const answers=JSON.parse(value);
   let renamed=false;
   for(const id of Object.keys(answers)){
    const parts=id.split(':');
@@ -150,7 +115,7 @@ store.getItem=key=>{
    delete answers[id];
    renamed=true;
   }
-  return renamed?JSON.stringify(answers):bound;
+  return renamed?JSON.stringify(answers):value;
  }
  if(key!==projectDraftKey)return value;
  const drafts=JSON.parse(value);
